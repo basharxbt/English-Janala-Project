@@ -1,3 +1,9 @@
+function pronounceWord(word) {
+  const utterance = new SpeechSynthesisUtterance(word);
+  utterance.lang = "en-EN";
+  window.speechSynthesis.speak(utterance);
+}
+
 const loadLessons = () => {
   fetch("https://openapi.programming-hero.com/api/levels/all")
     .then((response) => response.json())
@@ -67,7 +73,7 @@ const levelWord = (words) => {
           <p class="font-semibold text-3xl text-neutral/70">${word.meaning ? word.meaning : "শব্দ পাওয়া যায়নি "} / ${word.pronunciation} </p>
           <div class="flex justify-between py-10 items-center">
             <button onclick="loadWordDetails( ${word.id})" class="fa-solid fa-circle-info fa-lg btn bg-[#48a7f01c] hover:bg-[#48a7f027] py-6"></button>
-           <button class="fa-solid fa-volume-high fa-lg btn bg-[#369ff018] hover:bg-[#48a7f027] py-6"></button>
+           <button onclick = "pronounceWord('${word.word}')" class="fa-solid fa-volume-high fa-lg btn bg-[#369ff018] hover:bg-[#48a7f027] py-6"></button>
           </div>
         </div>
     
@@ -127,5 +133,20 @@ const manageSpinner = (status) => {
     levelContainer.classList.remove("hidden");
   }
 };
+
+document.getElementById("searchBtn").addEventListener("click", () => {
+  const inputSearch = document.getElementById("input-search");
+  const SearchValue = inputSearch.value;
+  console.log(SearchValue);
+  fetch("https://openapi.programming-hero.com/api/words/all")
+    .then((response) => response.json())
+    .then((word) => {
+      const allWords = word.data;
+      const filterWords = allWords.filter((word) =>
+        word.word.toLowerCase().includes(SearchValue),
+      );
+      levelWord(filterWords);
+    });
+});
 
 loadLessons();
